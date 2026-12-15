@@ -9,6 +9,7 @@ from __future__ import annotations
 import os
 import sqlite3
 from pathlib import Path
+from fastapi.responses import FileResponse
 from typing import Any
 
 from fastapi import Depends, FastAPI, Header, HTTPException
@@ -78,6 +79,11 @@ class ChatInput(BaseModel):
 
 def to_job(row: sqlite3.Row) -> dict[str, Any]:
     return dict(row)
+
+
+@app.get("/", include_in_schema=False)
+def home():
+    return FileResponse(ROOT / "web" / "index.html")
 
 
 @app.get("/health")
