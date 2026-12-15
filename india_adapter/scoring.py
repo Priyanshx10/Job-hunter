@@ -84,14 +84,19 @@ def assess_job(candidate: CandidateEvidence, job: JobPosting) -> Assessment:
     """Score a posting using only explicit title/description evidence."""
     text = f"{job.title}\n{job.description}"
     candidate_terms = _candidate_skill_terms(candidate.skills)
-    matched = sorted(term for term in candidate_terms if _contains_any(text, [term]))
-    required_terms = {
-        alias
+    matched_canonical = {
+        canonical
         for canonical, aliases in SKILL_ALIASES.items()
-        if _contains_any(text, aliases)
-        for alias in [canonical]
+        if any(_contains_any(text, [alias]) for alias in aliases)
+        and any(_contains_any(" ".join(candidate_terms), [alias]) for alias in aliases)
     }
-    missing = sorted(required_terms - {s.lower() for s in matched})
+    required_terms = {
+        canonical
+        for canonical, aliases in SKILL_ALIASES.items()
+        if any(_contains_any(text, [alias]) for alias in aliases)
+    }
+    matched = sorted(matched_canonical)
+    missing = sorted(required_terms - matched_canonical)
     flags: list[str] = []
 
     if _contains_any(job.description, NON_SOFTWARE_TERMS) and not _contains_any(
