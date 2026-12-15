@@ -1,0 +1,96 @@
+openapi: 3.1.0
+info:
+  title: Job Hunter Actions API
+  version: 0.1.0
+  description: Secure actions for a ChatGPT custom GPT to work with the user's Job Hunter workspace.
+servers:
+  - url: https://YOUR-JOB-HUNTER-API-DOMAIN
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: API token
+  schemas:
+    JobInput:
+      type: object
+      required: [title, company, location, description]
+      properties:
+        title: { type: string }
+        company: { type: string }
+        location: { type: string }
+        description: { type: string }
+        source_url: { type: string }
+        required_years: { type: [number, "null"] }
+    AssessInput:
+      allOf:
+        - $ref: '#/components/schemas/JobInput'
+        - type: object
+          properties:
+            candidate_skills:
+              type: array
+              items: { type: string }
+            preferred_locations:
+              type: array
+              items: { type: string }
+            relevant_years:
+              type: [number, "null"]
+security:
+  - bearerAuth: []
+paths:
+  /health:
+    get:
+      operationId: healthCheck
+      security: []
+      summary: Check whether Job Hunter API is available
+      responses:
+        '200': { description: API health }
+  /v1/jobs:
+    get:
+      operationId: listSavedJobs
+      summary: List saved jobs and their application statuses
+      responses:
+        '200': { description: Saved jobs }
+    post:
+      operationId: saveJob
+      summary: Save a job posting to Job Hunter
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/JobInput' }
+      responses:
+        '200': { description: Saved job }
+  /v1/jobs/assess:
+    post:
+      operationId: assessJobFit
+      summary: Score a job against the candidate's evidence-backed skills and location preferences
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/AssessInput' }
+      responses:
+        '200': { description: Fit assessment }
+  /v1/jobs/{job_id}:
+    patch:
+      operationId: updateApplicationStatus
+      summary: Update a saved job's application status
+      parameters:
+        - in: path
+          name: job_id
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [status]
+              properties:
+                status:
+                  type: string
+                  enum: [SAVED, APPLIED, INTERVIEW, OFFER, REJECTED, WITHDRAWN]
+      responses:
+        '200': { description: Updated job }
