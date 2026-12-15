@@ -1,0 +1,2 @@
+# Core scoring adapter uses only the Python standard library.
+# Add upstream AI Job Search dependencies when importing its runtime.
