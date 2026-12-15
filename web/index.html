@@ -15,18 +15,39 @@ form{padding:16px 20px;border-top:1px solid var(--line);display:flex;gap:10px}te
 @media(max-width:600px){body{padding:0}main{height:100vh;border-radius:0}.bubble{max-width:95%}header{padding:18px}}
 </style></head>
 <body><main>
-<header><div><h1>Job Hunter <span style="color:#8db9ff">AI</span></h1><div class="sub">India-first job search copilot · Java / Spring Boot / Software Engineering</div></div><div class="status" id="status">● API not checked</div></header>
-<section class="setup"><input id="token" type="password" autocomplete="off" placeholder="Paste your Job Hunter API token (kept only in this tab)"><button id="connect">Connect</button></section>
+<header><div><h1>Job Hunter <span style="color:#8db9ff">AI</span></h1><div class="sub">India-first job search copilot · Java / Spring Boot / Software Engineering</div></div><div class="status" id="status">● Not connected</div></header>
+<section class="setup"><input id="token" type="password" autocomplete="off" placeholder="Paste your Job Hunter API token (kept only in this tab)" aria-label="Job Hunter API token"><button id="connect" type="button">Connect</button></section>
 <section id="messages" aria-live="polite"><div class="bubble assistant">Hi! I can help assess job descriptions, plan your India job search, and prepare application drafts. Connect using your API token to start.</div></section>
 <form id="chat"><textarea id="prompt" placeholder="Ask about a job, resume tailoring, or your job search…" rows="1"></textarea><button id="send" type="submit">Send</button></form>
 </main>
 <script>
-const token=document.querySelector('#token'),status=document.querySelector('#status'),messages=document.querySelector('#messages'),form=document.querySelector('#chat'),promptBox=document.querySelector('#prompt'),send=document.querySelector('#send');
+const token=document.querySelector('#token'),status=document.querySelector('#status'),messages=document.querySelector('#messages'),form=document.querySelector('#chat'),promptBox=document.querySelector('#prompt'),send=document.querySelector('#send'),connect=document.querySelector('#connect');
 let connected=false;
 function bubble(text,role){const el=document.createElement('div');el.className='bubble '+role;el.textContent=text;messages.append(el);messages.scrollTop=messages.scrollHeight;return el}
-document.querySelector('#connect').onclick=async()=>{try{const r=await fetch('/health');if(!r.ok)throw Error();if(!token.value.trim())throw Error('Paste the API token first.');connected=true;status.textContent='● API reachable · token entered';status.style.color='#8ee0b0';bubble('Connected to the Job Hunter API. Your token remains in this tab and is not saved.','assistant')}catch(e){status.textContent='● '+e.message;status.style.color='#ff9b9b'}};
-form.onsubmit=async e=>{e.preventDefault();const text=promptBox.value.trim();if(!text)return;if(!connected||!token.value.trim()){bubble('Connect first by entering your Job Hunter API token above.','assistant');return}
-bubble(text,'user');promptBox.value='';send.disabled=true;send.textContent='…';const wait=bubble('Thinking…','assistant');
-try{const r=await fetch('/v1/chat',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token.value.trim()},body:JSON.stringify({message:text})});const data=await r.json();if(!r.ok)throw Error(data.detail||'Request failed');wait.textContent=data.reply||'No response returned.'}catch(err){wait.textContent='Could not reach the assistant: '+err.message}finally{send.disabled=false;send.textContent='Send'}};
+function setStatus(text,ok=false){status.textContent=(ok?'● ':'● ')+text;status.style.color=ok?'#8ee0b0':'#ff9b9b'}
+connect.onclick=async()=>{
+ const apiToken=token.value.trim();
+ if(!apiToken){connected=false;setStatus('Enter your API token');bubble('Enter your Job Hunter API token, then select Connect.','assistant');return}
+ connect.disabled=true;connect.textContent='Checking…';connected=false;
+ try{
+  const r=await fetch('/v1/jobs',{headers:{'Authorization':'Bearer '+apiToken}});
+  if(r.status===401)throw Error('Token rejected. Check JOB_HUNTER_API_TOKEN in Render and use the matching token.');
+  if(r.status===503)throw Error('API authentication is not configured on the server.');
+  if(!r.ok)throw Error('API check failed (HTTP '+r.status+').');
+  const data=await r.json();connected=true;setStatus('Connected · '+(data.jobs?.length??0)+' saved jobs',true);
+  bubble('Successfully authenticated with Job Hunter. Your token stays in this browser tab and is not saved.','assistant');
+ }catch(e){setStatus(e.message);bubble(e.message,'assistant')}
+ finally{connect.disabled=false;connect.textContent='Connect'}
+};
+form.onsubmit=async e=>{
+ e.preventDefault();const text=promptBox.value.trim();if(!text)return;
+ if(!connected||!token.value.trim()){bubble('Connect first using your Job Hunter API token.','assistant');return}
+ bubble(text,'user');promptBox.value='';send.disabled=true;send.textContent='…';const wait=bubble('Thinking…','assistant');
+ try{
+  const r=await fetch('/v1/chat',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token.value.trim()},body:JSON.stringify({message:text})});
+  const data=await r.json();if(!r.ok)throw Error(data.detail||'Request failed (HTTP '+r.status+').');wait.textContent=data.reply||'No response returned.';
+ }catch(err){wait.textContent='Could not reach the assistant: '+err.message}
+ finally{send.disabled=false;send.textContent='Send'}
+};
 promptBox.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();form.requestSubmit()}});
 </script></body></html>
