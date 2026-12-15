@@ -4,7 +4,7 @@ info:
   version: 0.1.0
   description: Secure actions for a ChatGPT custom GPT to work with the user's Job Hunter workspace.
 servers:
-  - url: https://YOUR-JOB-HUNTER-API-DOMAIN
+  - url: https://job-hunter-api-g2u2.onrender.com
 components:
   securitySchemes:
     bearerAuth:
