@@ -17,12 +17,15 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
 from india_adapter.scoring import CandidateEvidence, JobPosting, assess_job
+from api.mcp_server import mcp as job_hunter_mcp
 
 ROOT = Path(__file__).resolve().parents[1]
 DB_PATH = Path(os.getenv("JOB_HUNTER_DB", str(ROOT / "jobs" / "job_hunter.sqlite3")))
 DB_PATH.parent.mkdir(parents=True, exist_ok=True)
 
 app = FastAPI(title="Job Hunter API", version="0.1.0", description="India-first job search and ChatGPT integration API")
+app.mount("/mcp", job_hunter_mcp.streamable_http_app())
+
 app.add_middleware(
     CORSMiddleware,
     allow_origins=os.getenv("CORS_ORIGINS", "http://localhost:3000,http://localhost:8000").split(","),
