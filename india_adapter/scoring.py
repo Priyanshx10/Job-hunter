@@ -94,8 +94,8 @@ def assess_job(candidate: CandidateEvidence, job: JobPosting) -> Assessment:
     missing = sorted(required_terms - {s.lower() for s in matched})
     flags: list[str] = []
 
-    if _contains_any(text, NON_SOFTWARE_TERMS) and not _contains_any(
-        text, ["software development", "software engineer", "developer", "programming", "coding"]
+    if _contains_any(job.description, NON_SOFTWARE_TERMS) and not _contains_any(
+        job.description, ["software development", "software engineer", "developer", "programming", "coding"]
     ):
         flags.append("POSSIBLY_MISCLASSIFIED_NON_SOFTWARE_ROLE")
 
