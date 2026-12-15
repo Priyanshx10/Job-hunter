@@ -24,3 +24,25 @@ See `config/india/` for candidate profile boundaries, search queries, scoring ru
 ## Upstream and license
 Upstream: https://github.com/ai-job-search-dev/ai-job-search  
 Preserve upstream LICENSE and attribution when integrating its code. India-specific files in this repository are original configuration content.
+
+
+## API and ChatGPT integration (initial implementation)
+
+A FastAPI service and embedded assistant page now live in `api/` and `web/`.
+- `GET /health`: health check.
+- `GET/POST /v1/jobs`: list and save job postings.
+- `PATCH /v1/jobs/{id}`: update an application status.
+- `POST /v1/jobs/assess`: run the India fit-scoring adapter.
+- `POST /v1/chat`: server-side assistant endpoint (requires `OPENAI_API_KEY`).
+- `openapi/chatgpt-actions.yaml`: importable Actions contract for a custom GPT.
+
+Run locally:
+```bash
+pip install -r requirements.txt
+set JOB_HUNTER_API_TOKEN=replace-with-a-long-random-secret
+set OPENAI_API_KEY=your-key
+uvicorn api.main:app --reload
+```
+On PowerShell, use `$env:JOB_HUNTER_API_TOKEN="..."` and `$env:OPENAI_API_KEY="..."` instead of `set`.
+
+See [ChatGPT connection and deployment instructions](docs/chatgpt-connection.md). The ChatGPT Actions file must be updated with the real deployed API URL before import. The API is not deployed yet, and the existing conversation is not automatically connected just by committing code. A custom GPT Action connection or a separately configured ChatGPT MCP app is required. SQLite requires persistent storage in production.
