@@ -1,0 +1,6 @@
+company,role,location,source_url,observed_date,status,notes
+Deloitte,Java Software Engineer,Pune,https://in.linkedin.com/jobs/view/java-software-engineer-at-deloitte-4445573823,2026-12-14,JD_REVIEW_REQUIRED,"Java/AWS appears relevant but listing indicates mid-senior/consultant scope; verify required experience"
+Inceptionway,Software Engineer - Fresher,Hyderabad,https://in.linkedin.com/jobs/view/software-engineer-fresher-at-inceptionway-4443528696,2026-12-14,EXCLUDE_MISCLASSIFIED,"Description appears HR Generalist/recruiting rather than software engineering"
+Picoids Technology and Consulting,Fresher Java Developer (Junior Engineer),Bikaner,https://in.linkedin.com/jobs/view/fresher-java-developer-junior-engineer-%E2%80%93-bikaner-at-picoids-technology-and-consulting-4449139094,2026-12-14,JD_REVIEW_REQUIRED,"Verify complete JD and employer before scoring"
+Clearwater Analytics,Software Development Engineer,Mumbai Metropolitan Region,https://in.linkedin.com/jobs/view/software-development-engineer-at-clearwater-analytics-4450330786,2026-12-14,JD_ACCESS_LIMITED,"Public search listing seen; obtain full JD before fit assessment"
+Ecolab,Associate Software Engineer,Pune,https://in.linkedin.com/jobs/view/associate-software-engineer-at-ecolab-4448849339,2026-12-14,JD_REVIEW_REQUIRED,"Verify full description, stack and experience requirements"
